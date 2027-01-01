@@ -1,0 +1,12 @@
+# Every unit = 1 sub-head + 2 members. Every department = 1 head.
+departments:
+  Finance: [Ledgers, Billing and Claims, Payments, Cash Pools, Payroll Payout, PO Approvals, Tax and Audit]
+  HR: [Staff Records, Roster and Attendance, Compensation, Recruitment, Leave and Grievance]
+  Clinical: [Doctor Roster, Case Allocation, Nursing, Privileges, Clinical Quality]
+  Patient Operations: [Registration, Emergency and Triage, Bed Management, OT Scheduling, Housekeeping, Diagnostics, Facilities]
+  Stores: [Central Store, Oxygen and Gases, Sterilization, Equipment, Procurement, Stock Audit]
+  Pharmacy: [Dispensing, Controlled Drugs, Batch and Expiry, Ward Transfers]
+task_minutes: 6
+error_rate: 0.02        # chance a member makes a mistake on a task
+review_catch: 0.8       # chance the sub-head catches it at once
+escalate_above: 8       # queue length at which the sub-head takes work on

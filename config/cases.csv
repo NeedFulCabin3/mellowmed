@@ -1,0 +1,46 @@
+key,name,specialty,channel,bed,los_h,surgery,o2,consult,isolate,triage,weight,items
+viral_fever,Viral fever,Medicine,OPD,,0,0,,,0,5,20,paracetamol:10;cbc:1
+dengue,Dengue,Medicine,IPD,General,72,0,,,0,3,6,iv_fluid:9;paracetamol:9;platelet_test:3;cbc:1;cannula:1
+pneumonia,Pneumonia,Pulmonology,IPD,General,120,0,2-4:48,,0,3,5,antibiotic_iv:10;cannula:1;xray:1;cbc:2
+htn_crisis,Hypertensive crisis,Cardiology,OPD,Executive,48,0,,,0,2,4,iv_antihypertensive:4;ecg:1;kft:1;cannula:1
+dka,Diabetic ketoacidosis,Medicine,IPD,ICU,48,0,,,0,2,2,insulin:4;iv_fluid:10;blood_sugar:16;kft:2;cannula:2
+mi,Acute MI,Cardiology,IPD,HDU,96,0,6-8:24,,0,1,3,antiplatelet:10;anticoagulant:4;troponin:3;ecg:4;echo:1;cath_set:1
+stroke,Ischemic stroke,Neurology,IPD,ICU,144,0,2-4:48,Cardiology,0,1,2,thrombolytic:1;catheter:1;ct:2;mri:1;antiplatelet:6;cannula:1
+fracture_rta,Road injury with fracture,Orthopaedics,ER,VIP,120,2,8-10:6,,0,2,4,ortho_set:1;plaster:2;implant:1;xray:3;antibiotic_iv:6;analgesic:12;vaccine_tetanus:1
+appendicitis,Appendicitis,Surgery,ER,Executive,48,2,,,0,2,3,lap_set:1;antibiotic_iv:4;ultrasound:1;sutures:1;analgesic:6;cannula:1
+asthma,Asthma attack,Pulmonology,ER,General,12,0,8-10:4,,0,2,5,nebuliser_kit:1;bronchodilator:4;steroid:2
+delivery,Normal delivery,ObsGyn,IPD,Executive,48,0,,,0,2,5,delivery_pack:1;oxytocin:2;analgesic:4;cbc:1
+cataract,Cataract surgery,Ophthalmology,DAY,,0,1,,,0,4,5,phaco_set:1;lens:1;local_anaesthetic:1
+sepsis_vent,Sepsis on ventilator,Medicine,IPD,ICU,216,0,10-15:144,Pulmonology,0,1,1,antibiotic_iv:27;sedative:18;culture:3;catheter:2;iv_fluid:30;cbc:9
+gastro,Gastroenteritis,Gastro,ER,General,48,0,,,0,3,8,ors:6;iv_fluid:5;antiemetic:4;cannula:1
+cabg,Bypass surgery (CABG),Cardiology,IPD,ICU,240,4,10-15:24,Pulmonology,0,2,1,cardiac_set:1;bypass_circuit:1;antibiotic_iv:12;anticoagulant:8;echo:2;sutures:4
+malaria,Malaria,Medicine,IPD,General,72,0,,,0,3,4,antimalarial:6;paracetamol:8;cbc:2;cannula:1;iv_fluid:4
+typhoid,Typhoid fever,Medicine,IPD,General,96,0,,,0,3,4,antibiotic_iv:8;paracetamol:8;culture:1;cannula:1
+tb,Pulmonary tuberculosis,Pulmonology,IPD,General,120,0,2-4:24,,1,3,2,antibiotic_oral:20;xray:2;culture:2;ppe:10
+viral_pneumonia,Severe viral pneumonia,Pulmonology,IPD,HDU,168,0,8-10:96,,1,2,2,antiviral:10;steroid:7;ppe:30;xray:3
+copd,COPD flare-up,Pulmonology,ER,General,96,0,2-4:60,,0,2,3,bronchodilator:12;steroid:5;antibiotic_oral:10;xray:1;nebuliser_kit:2
+angioplasty,Angioplasty with stent,Cardiology,IPD,HDU,48,2,,,0,2,2,cath_set:1;stent:1;antiplatelet:10;anticoagulant:2;ecg:3
+heart_failure,Heart failure,Cardiology,IPD,HDU,120,0,2-4:72,,0,2,2,diuretic:10;echo:1;ecg:3;kft:3;catheter:1
+migraine,Migraine,Neurology,OPD,,0,0,,,0,5,6,analgesic:6;antiemetic:3
+seizure,Seizure,Neurology,ER,General,48,0,2-4:4,,0,2,2,antiepileptic:8;ct:1;blood_sugar:2;cannula:1
+head_injury,Head injury,Neurology,ER,ICU,72,0,6-8:24,Surgery,0,1,2,ct:2;analgesic:6;cbc:2;cannula:2;catheter:1
+hip_replacement,Hip replacement,Orthopaedics,IPD,VVIP,144,3,,,0,4,1,ortho_set:1;implant:2;anticoagulant:6;antibiotic_iv:6;xray:2;analgesic:18
+knee_replacement,Knee replacement,Orthopaedics,IPD,VIP,120,3,,,0,4,2,ortho_set:1;implant:1;anticoagulant:5;antibiotic_iv:6;xray:2;analgesic:15
+sprain,Ankle sprain,Orthopaedics,ER,,0,0,,,0,4,8,xray:1;dressing:1;analgesic:6
+laceration,Deep cut,Emergency,ER,,0,0,,,0,4,8,sutures:1;dressing:2;local_anaesthetic:1;vaccine_tetanus:1
+allergy,Severe allergic reaction,Emergency,ER,,0,0,6-8:2,,0,1,2,adrenaline:1;antihistamine:2;steroid:1;iv_fluid:1
+burns,Moderate burns,Surgery,ER,HDU,168,1,,,1,2,1,dressing:20;iv_fluid:20;antibiotic_iv:14;analgesic:20;general_set:1
+poisoning,Poisoning,Emergency,ER,ICU,48,0,8-10:12,Medicine,0,1,1,iv_fluid:6;lft:2;kft:2;ecg:2;catheter:1
+heat_stroke,Heat stroke,Emergency,ER,General,24,0,6-8:4,,0,2,2,iv_fluid:6;kft:1;cannula:1
+hernia,Hernia repair,Surgery,IPD,General,48,2,,,0,4,3,general_set:1;sutures:2;antibiotic_iv:3;analgesic:8
+gallstones,Gallbladder removal,Surgery,IPD,Executive,48,2,,,0,3,3,lap_set:1;ultrasound:1;sutures:1;antibiotic_iv:4;lft:1;analgesic:8
+tonsillectomy,Tonsillectomy,Surgery,IPD,General,24,1,,,0,4,2,general_set:1;antibiotic_oral:10;analgesic:6;cbc:1
+csection,Caesarean delivery,ObsGyn,IPD,VIP,96,2,,Paediatrics,0,2,3,delivery_pack:1;general_set:1;sutures:3;antibiotic_iv:6;oxytocin:2;analgesic:12
+antenatal,Antenatal check-up,ObsGyn,OPD,,0,0,,,0,5,8,ultrasound:1;cbc:1;blood_sugar:1;urine:1
+child_fever,Childhood fever,Paediatrics,OPD,,0,0,,,0,4,10,paracetamol:6;cbc:1
+bronchiolitis,Infant bronchiolitis,Paediatrics,IPD,General,72,0,2-4:36,,1,2,2,nebuliser_kit:1;bronchodilator:4;cannula:1
+eye_check,Eye check-up,Ophthalmology,OPD,,0,0,,,0,5,8,local_anaesthetic:1
+endoscopy,Day-care endoscopy,Gastro,DAY,,0,1,,,0,5,3,endo_set:1;local_anaesthetic:1;antacid:6
+gi_bleed,Upper GI bleed,Gastro,ER,ICU,72,1,,,0,1,1,endo_set:1;iv_fluid:10;antacid:12;cbc:4;cannula:2
+kidney_stone,Kidney stone removal,Urology,IPD,Executive,48,2,,,0,3,3,endo_set:1;ultrasound:1;analgesic:8;antibiotic_iv:3;catheter:1
+uti,Urinary tract infection,Urology,OPD,,0,0,,,0,5,8,antibiotic_oral:10;urine:1;culture:1

@@ -1,0 +1,10 @@
+cycle_hours: 12
+grace_hours: 1
+half_hours: 6
+room_rate: {General: 750, Executive: 2500, VIP: 4500, VVIP: 9000, HDU: 3500, ICU: 6000}
+er: {base: 1500, per_hour: 400}
+ot: {per_30min: 7500, surgeon_fee: {1: 20000, 2: 40000, 3: 80000, 4: 150000}}
+consult_fee: {Resident: 300, MO: 500, Specialist: 700, Senior: 900, HOD: 1200}
+supply_markup: 1.2
+cleaning_minutes: {General: 30, Executive: 45, VIP: 60, VVIP: 90, HDU: 60, ICU: 60, ER: 30}
+deep_clean_minutes: 240

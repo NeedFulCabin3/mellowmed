@@ -1,0 +1,287 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MellowMed</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark}body{font:15px system-ui;margin:0 auto;max-width:1000px;padding:16px}
+button,input,select{font:inherit;padding:6px 10px;margin:3px}pre{overflow:auto;border:1px solid #8886;border-radius:8px;padding:12px}
+#err,#alerts{color:#d33}[hidden]{display:none}.top{position:sticky;top:0;background:Canvas;padding:8px 0;margin:0;z-index:1}
+#view canvas{width:100%;border:1px solid #8886;border-radius:8px;touch-action:none}
+
+/* hospital wayfinding: scrub teal, signage yellow, square edges */
+:root{--bg:#e8efee;--panel:#fff;--ink:#0f2e33;--line:#b9cbca;--teal:#0d6e6e;--sign:#f2b705;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e2226;--panel:#15323a;--ink:#e4f0ee;--line:#2f535a;--teal:#4fc1b7;color-scheme:dark}}
+body{font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:1380px;padding:0 20px 40px}
+h1,.brand,#who{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+h1{font-size:56px;margin:12vh auto 16px;text-align:center}body:has(#main:not([hidden])) h1{display:none}
+#login,#setup{max-width:380px;margin:auto;background:var(--panel);border-top:8px solid var(--sign);padding:24px;text-align:center}
+input,select,button{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px}
+button{cursor:pointer}button:hover{border-color:var(--teal);box-shadow:inset 0 -3px var(--teal)}
+:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+#main:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+#main>*{grid-column:1/-1;margin:0}
+.top{display:flex;gap:20px;align-items:center;margin:0 -20px!important;padding:12px 20px!important;background:var(--ink)!important;color:var(--bg);border-bottom:5px solid var(--sign)}
+.brand{font-size:24px;font-weight:800}#who{flex:1;text-align:right;font-size:22px;font-variant-numeric:tabular-nums}
+#bar button.manual{background:var(--sign);color:#0f2e33;border-color:var(--sign)}
+#main>#view{grid-column:1;display:grid;grid-template-columns:210px minmax(0,1fr);background:var(--panel)}
+#main>#view[hidden]{display:none}
+#floors{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+#floors button{flex:1;display:grid;grid-template-columns:34px 1fr;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0}
+#floors b{grid-row:span 2;font:800 24px "Bricolage Grotesque",sans-serif}#floors small{opacity:.7}
+#floors button.on{background:var(--sign);color:#0f2e33}
+#stage{min-width:0;cursor:grab}#stage canvas{display:block;touch-action:none}
+#info,#legend{grid-column:1/-1;margin:0;padding:8px 14px;border-top:1px solid var(--line)}
+#legend i{display:inline-block;width:11px;height:11px;margin:0 5px 0 14px}
+#main>#inbox{grid-column:2;list-style:none;padding:0;max-height:620px;overflow:auto}
+#main:has(#view[hidden])>#inbox{grid-column:1/-1}
+#inbox:empty::after{content:"No decisions are waiting.";display:block;padding:14px;background:var(--panel)}
+#inbox li{background:var(--panel);border-left:5px solid var(--teal);padding:8px 10px;margin-bottom:6px}
+#text{background:var(--panel);border:0;border-top:5px solid var(--teal);border-radius:0;font:13px/1.5 "IBM Plex Mono",monospace}
+#note:empty,#alerts:empty,#low:empty{display:none}
+@media(max-width:900px){#main>#view,#main>#inbox{grid-column:1/-1}#main>#view{grid-template-columns:1fr}}
+
+#main>#inbox,#main>#view{grid-column:1/-1;max-height:none}
+#tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:4px solid var(--ink)}
+#tabs button{margin:0;border-radius:6px 6px 0 0;padding:10px 20px;font-weight:600}#tabs button.on{background:var(--ink);color:var(--bg);box-shadow:inset 0 4px var(--sign)}
+#main:not([data-tab=score]) #score,#main:not([data-tab=boss]) #board,#main:not([data-tab=desks]) :is(#inbox,#dials,#low),#main:not([data-tab=reports]) :is(#reports,#text){display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:12px}
+.card{background:var(--panel);padding:16px;border-top:5px solid var(--teal);display:flex;flex-direction:column;gap:6px}
+.card.good{border-color:#4f9d76}.card.warn{border-color:var(--sign)}.card.bad{border-color:#d1495b}
+.card h3{margin:0;font:800 20px "Bricolage Grotesque",sans-serif}.big{font:800 34px "Bricolage Grotesque",sans-serif}
+.card div.row{display:grid;grid-template-columns:100px 1fr 90px;gap:8px;align-items:center;text-align:right}.row span:first-child{text-align:left}
+.bar{height:10px;background:var(--line)}.bar i{display:block;height:100%;background:var(--teal)}
+svg{width:100%;height:70px}polyline{fill:none;stroke:var(--teal);stroke-width:2;vector-effect:non-scaling-stroke}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<h1>MellowMed</h1><div id="err"></div>
+<div id="setup" hidden><p>First run: set one password per role (6+ characters, all different).</p><div id="fields"></div><button id="save">Save passwords</button></div>
+<form id="login" hidden><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button>Sign in</button></form>
+<div id="main" hidden>
+<p class="top"><span class="brand">MellowMed</span><b id="who"></b> <button id="out">Log out</button></p><p id="alerts"></p>
+<div id="bar"></div><nav id="tabs"></nav><section id="score"></section><section id="board"></section><div id="dials"></div><div id="low"></div>
+<section id="view" hidden><nav id="floors" aria-label="Floors"></nav><div id="stage"></div><p id="info">Point at a bed to see who is in it. Drag to turn the building, scroll to zoom.</p><p id="legend"></p></section>
+<ul id="inbox"></ul>
+<div id="reports"></div><p id="note"></p><pre id="text"></pre></div>
+<script>
+const $=id=>document.getElementById(id),roles=["boss","finance","hr","clinical","operations","stores","pharmacy"];
+let token=sessionStorage.getItem("mm")||"",shown="status",last={},base=0,at=0,speed=10,paused=false;
+const views=["status","beds","stock","salaries"],pad=n=>String(n).padStart(2,"0");
+const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
+async function api(msg){
+  if(msg.op!=="poll"&&msg.op!=="map")$("err").textContent="";
+  const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Token":token},body:JSON.stringify(msg)});
+  const d=await r.json();
+  if(!r.ok){$("err").textContent=d.error;if(d.error==="please sign in")signedOut();throw d}
+  return d;
+}
+function show(id){for(const s of["setup","login","main"])$(s).hidden=s!==id}
+function signedOut(){
+  token="";sessionStorage.removeItem("mm");last={};$("view").hidden=true;
+  $("info").textContent=$("note").textContent=$("text").textContent="";show("login");
+}
+async function cmd(line){
+  const view=views.includes(line.split(" ")[0]);
+  if(view)shown=line;
+  const d=await api({op:"cmd",line});
+  if(line.startsWith("history")){shown="";$("text").textContent=d.text}
+  $("note").textContent=view||!shown?"":d.text;
+  draw(d,view);
+  if(!view)poll();
+}
+async function poll(){
+  if(!token)return;
+  const d=await api({op:"poll",line:shown});
+  if(token)draw(d,!!shown);
+}
+const changed=(key,value,fn)=>{const s=JSON.stringify(value);if(last[key]!==s){last[key]=s;fn()}};
+function tick(){
+  if(!token||!me)return;
+  const s=Math.floor(base+(paused?0:(Date.now()-at)/1000*speed));
+  $("who").textContent=`${me[0].toUpperCase()+me.slice(1)}, day ${Math.floor(s/86400)+1} ${pad(Math.floor(s%86400/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}${paused?" (paused)":""}`;
+}
+var tab="",data=null;
+const tabs={score:"Scorecard",boss:"Boss desk",desks:"Departments",map:"Hospital map",reports:"Reports"};
+const lakh=v=>`Rs ${(v/1e5).toLocaleString("en-IN",{maximumFractionDigits:1})} lakh`;
+const node=(tag,cls,...kids)=>{const e=document.createElement(tag);e.className=cls;e.append(...kids);return e};
+const meter=(value,max)=>{const i=el("i","");i.style.width=Math.max(0,Math.min(100,value/max*100))+"%";return node("div","bar",i)};
+function draw(d,withText){
+  data=d;me=d.role;show("main");base=d.seconds;at=Date.now();speed=d.speed;paused=d.paused;tick();
+  $("alerts").textContent=d.alerts.join("  |  ");
+  if(withText)$("text").textContent=d.text;
+  const mine=[d.score&&"score",d.board&&"boss","desks",d.can.includes("beds")&&"map","reports"].filter(Boolean);
+  if(!mine.includes(tab))tab=mine[0];
+  $("main").dataset.tab=tab;$("view").hidden=tab!=="map";
+  const boss=d.inbox.filter(x=>x[1]==="boss"),ops=d.inbox.filter(x=>x[1]!=="boss");
+  const count={boss:boss.length+(d.board?d.board.open.length:0),desks:ops.length};
+  changed("tabs",[mine,tab,count],()=>$("tabs").replaceChildren(...mine.map(t=>{
+    const b=el("button",tabs[t]+(count[t]?` (${count[t]})`:""),()=>{tab=t;last={};data.seconds=Math.floor(base+(paused?0:(Date.now()-at)/1000*speed));draw(data,true)});b.className=t===tab?"on":"";return b})));
+  changed("bar",[d.role,d.speed,d.paused],()=>clockBar(d));
+  changed("reports",[d.can],()=>reports(d));
+  changed("dials",d.dial,()=>$("dials").replaceChildren(...Object.entries(d.dial).map(([k,v])=>{
+    const b=el("button",v<2?`${k}: you decide. Give to agents`:`${k}: agents decide. Take over`,()=>cmd((v<2?"resume ":"take ")+k));b.className=v<2?"manual":"";return b})));
+  changed("inbox",ops,()=>desks(ops));
+  if(d.board)changed("board",[d.board,boss],()=>board(d.board,boss));
+  if(d.score)changed("score",d.score,()=>score(d.score));
+  changed("low",d.low,()=>$("low").replaceChildren(...d.low.map(([i,n])=>el("button",`Urgent order ${i} (${n} left)`,()=>cmd("order "+i)))));
+  map();
+}
+function clockBar(d){
+  const bar=$("bar");bar.replaceChildren();
+  const add=(label,line)=>bar.append(el("button",label,()=>cmd(line)));
+  if(d.role==="boss"){
+    add(d.paused?"▶ Start clock":"⏸ Pause clock",d.paused?"play":"pause");
+    const pick=el("select","");
+    for(const n of[10,60,600,3600])pick.append(new Option(`${n}× speed`,n,false,n===d.speed));
+    pick.onchange=()=>cmd("speed "+pick.value);bar.append(pick);
+  }
+  add("Skip 1 day","run 1");add("Skip 7 days","run 7");
+}
+function reports(d){
+  const box=$("reports");box.replaceChildren();
+  const add=(label,line)=>box.append(el("button",label,()=>cmd(line)));
+  add("Status","status");
+  for(const n of d.can){
+    if(n==="beds"){add("All beds","beds");for(const t of["ER","ICU","HDU","General","Executive","VIP","VVIP"])add(t,"beds "+t)}
+    else if(n==="history"){const i=el("input","");i.placeholder="Patient MRN";box.append(i,el("button","History",()=>cmd("history "+i.value)))}
+    else if(n==="stock"||n==="salaries")add(n[0].toUpperCase()+n.slice(1),n);
+  }
+}
+function desks(items){
+  const groups={};for(const x of items)(groups[x[1]]??=[]).push(x);
+  const cards=Object.entries(groups).map(([dept,list])=>{
+    const all=answer=>async()=>{for(const[n]of list)await cmd(answer+" "+n)};
+    const card=node("div","card",el("h3",`${dept} (${list.length})`),node("div","",el("button","Approve all",all("approve")),el("button","Reject all",all("reject"))));
+    for(const[n,,text]of list.slice(0,8))card.append(node("div","",el("span",text+" "),el("button","Approve",()=>cmd("approve "+n)),el("button","Reject",()=>cmd("reject "+n))));
+    return card;
+  });
+  $("inbox").replaceChildren(node("div","grid",...(cards.length?cards:[el("p","No department decisions are waiting. Take over a department to handle its work yourself.")])));
+}
+function board(b,urgent){
+  const cards=b.open.map(([n,title,ask,cost,report])=>node("div","card",el("h3",title),el("span",ask),el("b",cost?"Cost "+lakh(cost):"No upfront cost"),
+    el("span","Department report: "+report+"."),node("div","",el("button","Approve",()=>cmd(`decide ${n} yes`)),el("button","Reject",()=>cmd(`decide ${n} no`)))));
+  for(const[n,,text]of urgent)cards.unshift(node("div","card warn",el("h3","Salaries are due"),el("span",text),node("div","",el("button","Release",()=>cmd("approve "+n)),el("button","Hold back",()=>cmd("reject "+n)))));
+  const past=b.results.map(([title,what,right,net,rep])=>node("div","card "+(right?"good":"bad"),el("b",`${title}: ${what}`),
+    el("span",`${right?"Good call":"Poor call"}. Money ${lakh(net)}, reputation ${rep>0?"+":""}${rep}`)));
+  $("board").replaceChildren(node("div","grid",...cards),el("h3","How your calls turned out (a day later)"),node("div","grid",...(past.length?past:[el("p","No results yet.")])));
+}
+function score(s){
+  const tile=(title,value,note,cls,extra)=>node("div","card "+cls,el("span",title),el("span",value),el("small",note),...(extra?[extra]:[]));
+  const big=c=>{c.children[1].className="big";return c};
+  const rows=(title,list)=>{const max=Math.max(1,...list.map(x=>Math.abs(x[1])));
+    return node("div","card",el("h3",title),...list.map(([n,v])=>node("div","row",el("span",n),meter(v,max),el("span",lakh(v)))))};
+  const line=(title,i)=>{const v=s.trend.map(p=>p[i]),lo=Math.min(...v),span=Math.max(...v)-lo||1,ns="http://www.w3.org/2000/svg";
+    const svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"polyline");svg.setAttribute("viewBox","0 0 100 40");svg.setAttribute("preserveAspectRatio","none");
+    p.setAttribute("points",v.map((y,x)=>`${x/Math.max(1,v.length-1)*100},${38-(y-lo)/span*36}`).join(" "));svg.append(p);return node("div","card",el("h3",title),svg)};
+  $("score").replaceChildren(
+    node("div","grid",big(tile("Profit so far",lakh(s.profit),`Income ${lakh(s.income)}`,s.profit<0?"bad":"good")),
+      big(tile("Reputation",`${s.reputation} / 100`,s.reputation<40?"Warning: patients are staying away":"Higher reputation brings more patients",s.reputation<40?"bad":"good",meter(s.reputation,100))),
+      big(tile("Bankruptcy risk",s.risk,`Spare cash ${lakh(s.safe)} covers ${s.cover}% of a month's salaries`,s.risk==="Low"?"good":s.risk==="Watch"?"warn":"bad")),
+      big(tile("Your boss calls",s.total?`${s.right} of ${s.total} right`:"None yet",`Cash ${lakh(s.cash)}, loan ${lakh(s.loan)}`,"warn"))),
+    node("div","grid",rows("Where the money goes",s.costs),rows("Cash pools",s.pools)),
+    node("div","grid",line("Cash, last 20 days",0),line("Reputation, last 20 days",1)));
+}
+$("login").onsubmit=async e=>{
+  e.preventDefault();const d=await api({op:"login",password:$("pw").value});$("pw").value="";
+  token=d.token;sessionStorage.setItem("mm",token);shown="status";last={};draw(d,true);
+};
+$("out").onclick=async()=>{await api({op:"logout"});signedOut()};
+setInterval(tick,1000);
+setInterval(()=>{if(!$("main").hidden)poll().catch(()=>{})},2000);
+for(const r of roles){const i=el("input","");i.type="password";i.id="p_"+r;i.placeholder=r;$("fields").append(i)}
+$("save").onclick=async()=>{await api({op:"setup",passwords:Object.fromEntries(roles.map(r=>[r,$("p_"+r).value]))});show("login")};
+api({op:"state"}).then(d=>{if(d.ready&&token){show("main");poll()}else show(d.ready?"login":"setup")});
+let me="",mapKey="",mapOff=false,scene,cam,gl,beds=[],rooms=[],floor=-1,turn=.55,tilt=.65,dist=64,aim=64,eye=12,hot=null,idle=0;
+const colors={Vacant:0x4f9d76,Occupied:0xd1495b,Isolated:0x7b5ea7,Cleaning:0xe2a72e,Reserved:0x3b7ea1,Maintenance:0x8a8f98};
+const names=["Emergency, OPD, Pharmacy","ICU, HDU, Theatres","General wards","Executive rooms","VIP and VVIP suites"];
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function block(w,h,d,color,x,y,z){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color}));
+  m.position.set(x,y,z);m.castShadow=h>.15;m.receiveShadow=true;scene.add(m);return m;
+}
+function label(text,x,y,z){
+  const c=document.createElement("canvas");c.width=320;c.height=56;const g=c.getContext("2d");
+  g.fillStyle="#0f2e33";g.fillRect(0,0,320,56);g.fillStyle="#f2b705";g.font="600 28px system-ui";g.textAlign="center";g.fillText(text,160,38);
+  const t=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));t.position.set(x,y,z);t.scale.set(4,.7,1);scene.add(t);
+}
+function footprint(n){
+  if(n<2)return n?[3.2,3.6]:[6,4.5];
+  const cols=Math.ceil(n/(n>10?3:2));return[cols*1.6+.8,Math.ceil(n/cols)*2.5+.6];
+}
+function build(){
+  if(scene)scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});
+  scene=new THREE.Scene();beds=[];hot=null;
+  const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(25,60,35);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,far:160});
+  scene.add(new THREE.HemisphereLight(0xffffff,0x6f8f8d,.75),sun);
+  for(let f=0;f<5;f++){
+    if(floor>=0&&f!==floor)continue;
+    let x=0,z=0,deep=0;const placed=[];
+    for(const r of rooms.filter(r=>r.floor===f)){
+      const[w,d]=footprint(r.beds.length);
+      if(x+w>34){x=0;z+=deep+1.4;deep=0}
+      placed.push([r,x,z,w,d]);x+=w+.3;deep=Math.max(deep,d);
+    }
+    const total=z+deep,y=f*6;
+    block(36,.35,total+2,0xc5d6d4,0,y-.3,0);
+    for(const[r,rx,rz,w,d]of placed){
+      const cx=rx+w/2-17,cz=rz+d/2-total/2,n=r.beds.length;
+      block(w,.1,d,n?0xf2f6f5:0x0d6e6e,cx,y,cz);
+      block(w,.8,.12,0x8fb0ae,cx,y+.4,cz-d/2);block(.12,.8,d,0x8fb0ae,cx-w/2,y+.4,cz);
+      if(!n)label(r.id,cx,y+1.4,cz);else if(n>1)label(r.id,cx,y+1.8,cz-d/2);
+      const cols=n>1?Math.ceil(n/(n>10?3:2)):1;
+      r.beds.forEach((b,i)=>{
+        const bx=cx+(i%cols-(cols-1)/2)*1.6,bz=cz+(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*2.5;
+        block(1.15,.3,2,0x6b7f86,bx,y+.22,bz);
+        const top=block(1.05,.22,1.9,colors[b[1]],bx,y+.48,bz);top.userData=b;beds.push(top);
+        block(.75,.16,.42,0xffffff,bx,y+.66,bz-.65);
+        if(b[2]||b[1]==="Occupied"){block(.6,.26,1,0xf4e3d3,bx,y+.7,bz+.15);block(.34,.3,.34,0xc99a7c,bx,y+.78,bz-.62)}
+      });
+    }
+  }
+  [...$("floors").children].forEach((btn,i)=>{
+    const f=i-1,all=rooms.filter(r=>f<0||r.floor===f).flatMap(r=>r.beds),used=all.filter(b=>b[1]==="Occupied"||b[1]==="Isolated").length;
+    btn.lastChild.textContent=all.length?`${used} of ${all.length} beds in use`:"No beds";btn.className=f===floor?"on":"";
+  });
+}
+function pick(e){
+  const r=gl.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();
+  ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
+  const hit=ray.intersectObjects(beds)[0]?.object;
+  if(hot)hot.material.emissive.setHex(0);hot=hit||null;$("stage").style.cursor=hit?"pointer":"grab";
+  if(!hit)return;
+  hit.material.emissive.setHex(0x555533);
+  const[id,state,now,before]=hit.userData;
+  $("info").textContent=`${id} is ${state.toLowerCase()}`+(now?`. Patient ${now}`:"")+(before?`. Before: ${before}`:"");
+}
+function start(){
+  gl=new THREE.WebGLRenderer({antialias:true,alpha:true});gl.shadowMap.enabled=true;
+  gl.setPixelRatio(Math.min(devicePixelRatio,2));cam=new THREE.PerspectiveCamera(38,1.4,1,600);
+  $("stage").append(gl.domElement);
+  new ResizeObserver(()=>{const w=$("stage").clientWidth;if(!w)return;gl.setSize(w,600);cam.aspect=w/600;cam.updateProjectionMatrix()}).observe($("stage"));
+  const c=gl.domElement;let last=null;
+  c.onpointerdown=e=>{last=[e.clientX,e.clientY];idle=0;c.setPointerCapture(e.pointerId);pick(e)};
+  c.onpointermove=e=>{idle=0;if(!last)return pick(e);turn-=(e.clientX-last[0])*.008;
+    tilt=Math.min(1.5,Math.max(.12,tilt+(e.clientY-last[1])*.006));last=[e.clientX,e.clientY]};
+  c.onpointerup=c.onpointercancel=()=>last=null;
+  c.onwheel=e=>{e.preventDefault();idle=0;aim=Math.min(170,Math.max(18,aim*(e.deltaY>0?1.12:.89)))};
+  ["All","G","1","2","3","4"].forEach((n,i)=>{
+    const btn=el("button","",()=>{floor=i-1;aim=i?48:64;idle=0;build()});
+    btn.append(el("b",n),el("span",i?names[i-1]:"Whole hospital"),el("small",""));$("floors").append(btn);
+  });
+  for(const[state,c]of Object.entries(colors)){const dot=el("i","");dot.style.background="#"+c.toString(16).padStart(6,"0");$("legend").append(dot,state)}
+  (function loop(){
+    requestAnimationFrame(loop);if(!scene||$("view").hidden)return;
+    if(!still&&++idle>600)turn+=.001;
+    dist+=(aim-dist)*.1;eye+=((floor<0?11:floor*6)-eye)*.1;
+    cam.position.set(dist*Math.cos(tilt)*Math.sin(turn),eye+dist*Math.sin(tilt),dist*Math.cos(tilt)*Math.cos(turn));
+    cam.lookAt(0,eye,0);gl.render(scene,cam);
+  })();
+}
+async function map(){
+  if($("view").hidden)return;
+  if(!window.THREE){$("err").textContent="The 3D library did not load. Check your internet connection.";return}
+  if(!gl)start();
+  rooms=(await api({op:"map"})).rooms;
+  const key=JSON.stringify(rooms);
+  if(key!==mapKey){mapKey=key;build()}
+}
+</script>

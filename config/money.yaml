@@ -1,0 +1,18 @@
+# All amounts in rupees. Simulation values, not real tariffs or tax rules.
+opening_cash: 15000000
+credit_limit: 20000000
+pools: {Payroll: 65, Procurement: 14, Operating: 11, Reserve: 6, Capex: 4}
+overheads_per_month: 2000000
+salary: {HOD: 350000, Senior: 250000, Specialist: 150000, Resident: 60000}
+staff: {nurses: [80, 28000], support: [50, 18000]}   # [headcount, monthly pay]
+share: {primary: 0.30, consultant: 0.20, surgeon: 0.35, anaesthetist: 0.30}
+night_bonus: 0.15          # on add-ons earned 20:00-08:00
+payers: {self: 55, insurance: 30, corporate: 15}
+deposit: {General: 5000, Executive: 15000, VIP: 30000, VVIP: 60000, HDU: 20000, ICU: 40000}
+room_tax: {percent: 5, above_per_cycle: 2500}
+refund_boss_above: 10000
+med_cost_ratio: 0.7        # purchase cost as a share of MRP
+po_limits: {sub_head: 25000, head: 200000}            # above head = Boss
+lead_days: [1, 3]
+vendor_terms_days: 7
+opening_units: {normal: 150, costly: 15, costly_above: 5000}
