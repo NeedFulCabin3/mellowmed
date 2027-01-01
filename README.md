@@ -1,6 +1,6 @@
 # MellowMed
 
-**A discrete-event simulation of a 154-bed hospital, from patient arrival to invoice and payroll.**
+A discrete-event simulation of a 154-bed hospital, from patient arrival to invoice and payroll.
 
 MellowMed runs a whole hospital as a deterministic simulation. Patients arrive, are triaged, treated, admitted, operated on and discharged. Every rupee is posted to a double-entry ledger, and 108 rule-based agents handle the paperwork. You can run it from the command line or watch and control it in a browser.
 
